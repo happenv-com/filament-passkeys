@@ -8,10 +8,10 @@
         "lint": "prettier --check resources/js resources/css bin"
     },
     "dependencies": {
-        "@simplewebauthn/browser": "^14.0.0"
+        "@simplewebauthn/browser": "^14.2.0"
     },
     "devDependencies": {
         "esbuild": "^0.28.1",
-        "prettier": "^3.10.1"
+        "prettier": "^3.10.2"
     }
 }
