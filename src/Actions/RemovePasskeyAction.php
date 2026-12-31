@@ -9,6 +9,7 @@ use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Happenv\FilamentPasskeys\Contracts\HasPasskeysAuthentication;
 use Happenv\FilamentPasskeys\PasskeyAuthentication;
+use Happenv\FilamentPasskeys\Support\PasswordConfirmation;
 use Laravel\Passkeys\Actions\DeletePasskey;
 use Laravel\Passkeys\Passkey;
 
@@ -16,6 +17,8 @@ class RemovePasskeyAction
 {
     public static function make(PasskeyAuthentication $passkeyAuthentication): Action
     {
+        $password = PasswordConfirmation::field();
+
         return Action::make('removePasskey')
             ->label(__('filament-passkeys::actions/remove.label'))
             ->color('danger')
@@ -32,6 +35,9 @@ class RemovePasskeyAction
                 ? __('filament-passkeys::actions/remove.modal.description')
                 : __('filament-passkeys::actions/remove.modal.description_last'))
             ->modalSubmitActionLabel(__('filament-passkeys::actions/remove.modal.actions.submit.label'))
+            ->schema([$password])
+            ->beforeFormValidated(fn () => PasswordConfirmation::recordAttempt($password))
+            ->afterFormValidated(fn () => PasswordConfirmation::clearAttempts())
             ->action(function (Passkey $record): void {
                 $user = static::currentUser();
 
@@ -49,6 +55,8 @@ class RemovePasskeyAction
                     ->icon(Heroicon::OutlinedTrash)
                     ->send();
             })
+            // Failed password attempts must stay counted when the rate limiter uses the database.
+            ->databaseTransaction(false)
             ->rateLimit(5);
     }
 

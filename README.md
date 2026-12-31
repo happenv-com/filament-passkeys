@@ -97,6 +97,7 @@ php artisan vendor:publish --tag="filament-passkeys-config"
 |---------------------------------|---------|----------------------------------------------------------------------------------------------------------|
 | `redirect`                      | `null`  | Where to send the user after registering a passkey — see [Customising the redirect URL](#3-customising-the-redirect-url). |
 | `register_passkeys_routes`      | `false` | Keeps the `laravel/passkeys` HTTP routes — see [`laravel/passkeys` routes](#6-laravelpasskeys-routes).   |
+| `confirm_password`              | `true`  | Asks for the current password before passkeys are added or removed — see [Password confirmation](#8-password-confirmation). |
 | `hide_challenge_confirm_button` | `true`  | Hides Filament's "Confirm sign in" button on a passkey-only challenge — see [Passkey-only challenge](#5-passkey-only-challenge). |
 | `auto_start_challenge`          | `true`  | Opens the passkey prompt as soon as a passkey-only challenge appears — see [Passkey-only challenge](#5-passkey-only-challenge). |
 | `related_origins.enabled`       | `false` | Serves `/.well-known/webauthn` — see [Related origins](#7-related-origins).                               |
@@ -199,7 +200,7 @@ Passkeys::authorizeLoginUsing(function ($request, $user, $passkey): bool {
 });
 ```
 
-Users who fail `FilamentUser::canAccessPanel()` are never signed in.
+Users who fail `FilamentUser::canAccessPanel()` are never signed in, and neither are users the panel guard's user provider does not return, e.g. on a panel whose guard signs in another model.
 
 ### 5. Passkey-only challenge
 
@@ -334,11 +335,23 @@ Not every browser or password manager supports Related Origin Requests. On a rel
 
 Pages on the RP ID or its subdomains behave exactly as before. The messages are in `resources/lang/*/related_origin.php`.
 
+### 8. Password confirmation
+
+A passkey is a way to sign in on its own, so being signed in is not enough to change them. **Set up** / **Add passkey**, **Remove** and **Turn off** ask for the user's current password, like Filament's own authenticator app provider, and allow 5 wrong attempts per minute and account.
+
+Users without a password (an empty password column) are not asked. If your users have a password they do not know, e.g. a random one set by single sign-on, they cannot confirm it. Set `confirm_password` to `false` in `config/filament-passkeys.php` and confirm their identity another way:
+
+```php
+return [
+    'confirm_password' => false,
+];
+```
+
 ## How it works
 
 This package is a Filament adapter on top of `laravel/passkeys`. Challenge generation, attestation and assertion verification and persistence are handled by its actions; the browser side uses `@simplewebauthn/browser`.
 
-- **Set up** / **Add passkey** is a regular Filament action with an optional name field. Submitting it runs `GenerateRegistrationOptions` and hands the options to the browser, which completes the ceremony and submits the form again so the action can store the passkey with `StorePasskey`. The options exclude the user's existing passkeys, so the same authenticator cannot be registered twice. A passkey saved without a name is named after its authenticator, looked up by AAGUID (e.g. "Windows Hello", "Google Password Manager").
+- **Set up** / **Add passkey** is a regular Filament action with an optional name field and the user's current password. Submitting it runs `GenerateRegistrationOptions` and hands the options to the browser, which completes the ceremony and submits the form again so the action can store the passkey with `StorePasskey`. The options exclude the user's existing passkeys, so the same authenticator cannot be registered twice. A passkey saved without a name is named after its authenticator, looked up by AAGUID (e.g. "Windows Hello", "Google Password Manager").
 - **Remove** deletes a single passkey through `DeletePasskey`. Removing the last one turns passkey verification off, and its confirmation says so.
 - **Turn off** deletes each of the user's passkeys through `DeletePasskey`, so a `PasskeyDeleted` event fires for every one.
 - **Login challenge** is a regular field of Filament's MFA challenge form. Its button generates options scoped to the user who passed the password step, and the field's validation rule checks the assertion with `VerifyPasskey` for that same user, so a passkey belonging to anyone else is rejected.
