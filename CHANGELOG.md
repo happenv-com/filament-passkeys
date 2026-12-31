@@ -2,6 +2,18 @@
 
 All notable changes to `filament-passkeys` are documented in this file. Each section is written automatically from the GitHub release notes when a release is published — do not edit it by hand.
 
+## v1.7.1 - 2026-12-31
+
+<!-- Release notes generated using configuration in .github/release.yml at 1.x -->
+### What's Changed
+
+#### Dependencies
+
+* chore(deps): Bump the github-actions group across 1 directory with 4 updates by @dependabot[bot] in https://github.com/happenv-com/filament-passkeys/pull/36
+* chore(deps): Bump the npm group across 1 directory with 2 updates by @dependabot[bot] in https://github.com/happenv-com/filament-passkeys/pull/34
+
+**Full Changelog**: https://github.com/happenv-com/filament-passkeys/compare/v1.7.0...v1.7.1
+
 ## v1.7.0 - 2026-12-31
 
 <!-- Release notes generated using configuration in .github/release.yml at 1.x -->
