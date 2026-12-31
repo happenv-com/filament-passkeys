@@ -2,6 +2,23 @@
 
 All notable changes to `filament-passkeys` are documented in this file. Each section is written automatically from the GitHub release notes when a release is published — do not edit it by hand.
 
+## v1.7.0 - 2026-12-31
+
+<!-- Release notes generated using configuration in .github/release.yml at 1.x -->
+### What's Changed
+
+#### Dependencies
+
+* chore(deps): Bump trufflesecurity/trufflehog from 3.99.8 to 3.99.9 in the github-actions group by @dependabot[bot] in https://github.com/happenv-com/filament-passkeys/pull/30
+* chore(deps): Bump the github-actions group with 2 updates by @dependabot[bot] in https://github.com/happenv-com/filament-passkeys/pull/31
+
+#### Other
+
+* fix: sign in with a passkey only as a user of the panel's guard by @webard in https://github.com/happenv-com/filament-passkeys/pull/37
+* fix: confirm the current password before passkeys are changed by @webard in https://github.com/happenv-com/filament-passkeys/pull/38
+
+**Full Changelog**: https://github.com/happenv-com/filament-passkeys/compare/v1.6.3...v1.7.0
+
 ## v1.6.3 - 2026-11-21
 
 #### Highlights
