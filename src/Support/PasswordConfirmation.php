@@ -61,7 +61,7 @@ final class PasswordConfirmation
             ]);
         }
 
-        RateLimiter::hit(self::rateLimiterKey());
+        RateLimiter::increment(self::rateLimiterKey());
     }
 
     /**
