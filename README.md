@@ -199,7 +199,7 @@ Passkeys::authorizeLoginUsing(function ($request, $user, $passkey): bool {
 });
 ```
 
-Users who fail `FilamentUser::canAccessPanel()` are never signed in.
+Users who fail `FilamentUser::canAccessPanel()` are never signed in, and neither are users the panel guard's user provider does not return, e.g. on a panel whose guard signs in another model.
 
 ### 5. Passkey-only challenge
 
