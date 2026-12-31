@@ -1,11 +1,16 @@
 <?php
 
+use Filament\Facades\Filament;
 use Happenv\FilamentPasskeys\Livewire\AuthenticatePasskey;
 use Happenv\FilamentPasskeys\Support\PendingCeremony;
+use Happenv\FilamentPasskeys\Tests\Fixtures\Admin;
 use Happenv\FilamentPasskeys\Tests\Fixtures\User;
 use Happenv\FilamentPasskeys\Tests\Support\VirtualAuthenticator;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Laravel\Passkeys\Passkeys;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
@@ -116,6 +121,53 @@ it('does not sign in a user who cannot access the panel', function (): void {
     $user = createUser();
     registerPasskey($user, $authenticator = new VirtualAuthenticator);
     User::$canAccessPanel = false;
+
+    $component = passkeyLoginButton();
+    $options = requestLoginOptions($component);
+
+    $component
+        ->call('authenticate', $authenticator->authenticate($options, $user->getPasskeyUserHandle()))
+        ->assertNoRedirect();
+
+    assertGuest();
+});
+
+it('does not sign in on a guard whose user provider serves other accounts', function (): void {
+    Schema::create('admins', function (Blueprint $table): void {
+        $table->id();
+        $table->string('name');
+        $table->string('email');
+        $table->string('password');
+        $table->rememberToken();
+        $table->timestamps();
+    });
+
+    config()->set('auth.providers.admins', ['driver' => 'eloquent', 'model' => Admin::class]);
+    config()->set('auth.guards.staff', ['driver' => 'session', 'provider' => 'admins']);
+    Filament::getPanel('admin')->authGuard('staff');
+
+    $admin = Admin::create(['name' => 'Admin', 'email' => 'admin@example.com', 'password' => 'password']);
+    $user = createUser();
+    registerPasskey($user, $authenticator = new VirtualAuthenticator);
+
+    expect($user->getKey())->toBe($admin->getKey());
+
+    $component = passkeyLoginButton();
+    $options = requestLoginOptions($component);
+
+    $component
+        ->call('authenticate', $authenticator->authenticate($options, $user->getPasskeyUserHandle()))
+        ->assertNoRedirect()
+        ->assertSee(__('filament-passkeys::login_button.errors.invalid'));
+
+    assertGuest('staff');
+});
+
+it('does not sign in a user the guard\'s user provider does not return', function (): void {
+    $user = createUser();
+    registerPasskey($user, $authenticator = new VirtualAuthenticator);
+
+    Auth::guard('web')->getProvider()->withQuery(fn (Builder $query): Builder => $query->where('email', '!=', $user->email));
 
     $component = passkeyLoginButton();
     $options = requestLoginOptions($component);

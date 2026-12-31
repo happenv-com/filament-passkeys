@@ -268,7 +268,7 @@ describe('server-side verification', function (): void {
 
         $page = Livewire::test(EditProfile::class)
             ->mountAction($setUp)
-            ->setActionData(['name' => 'Phone'])
+            ->setActionData(['name' => 'Phone', 'password' => 'password'])
             ->callMountedAction();
 
         $options = browserOptionsFromSession(PasskeyAuthentication::REGISTRATION_OPTIONS_SESSION_KEY, PublicKeyCredentialCreationOptions::class);
@@ -531,7 +531,7 @@ describe('a failing resolver', function (): void {
 
         $page = Livewire::test(EditProfile::class)
             ->mountAction($setUp)
-            ->setActionData(['name' => 'Phone'])
+            ->setActionData(['name' => 'Phone', 'password' => 'password'])
             ->callMountedAction();
 
         $options = browserOptionsFromSession(PasskeyAuthentication::REGISTRATION_OPTIONS_SESSION_KEY, PublicKeyCredentialCreationOptions::class);
@@ -550,7 +550,7 @@ describe('a failing resolver', function (): void {
 
         $page = Livewire::test(EditProfile::class)
             ->mountAction($setUp)
-            ->setActionData(['name' => 'Phone'])
+            ->setActionData(['name' => 'Phone', 'password' => 'password'])
             ->callMountedAction();
 
         $options = browserOptionsFromSession(PasskeyAuthentication::REGISTRATION_OPTIONS_SESSION_KEY, PublicKeyCredentialCreationOptions::class);

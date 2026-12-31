@@ -9,6 +9,7 @@ use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Happenv\FilamentPasskeys\Contracts\HasPasskeysAuthentication;
 use Happenv\FilamentPasskeys\PasskeyAuthentication;
+use Happenv\FilamentPasskeys\Support\PasswordConfirmation;
 use Illuminate\Support\Facades\DB;
 use Laravel\Passkeys\Actions\DeletePasskey;
 
@@ -16,6 +17,8 @@ class DisablePasskeyAuthenticationAction
 {
     public static function make(PasskeyAuthentication $passkeyAuthentication): Action
     {
+        $password = PasswordConfirmation::field();
+
         return Action::make('disablePasskeyAuthentication')
             ->label(__('filament-passkeys::actions/disable.label'))
             ->color('danger')
@@ -28,6 +31,9 @@ class DisablePasskeyAuthenticationAction
             ->modalDescription(__('filament-passkeys::actions/disable.modal.description'))
             ->modalSubmitAction(fn (Action $action): Action => $action
                 ->label(__('filament-passkeys::actions/disable.modal.actions.submit.label')))
+            ->schema([$password])
+            ->beforeFormValidated(fn () => PasswordConfirmation::recordAttempt($password))
+            ->afterFormValidated(fn () => PasswordConfirmation::clearAttempts())
             ->action(function (): void {
                 /** @var HasPasskeysAuthentication $user */
                 $user = Filament::auth()->user();
@@ -49,6 +55,8 @@ class DisablePasskeyAuthenticationAction
                     ->icon(Heroicon::OutlinedLockOpen)
                     ->send();
             })
+            // Failed password attempts must stay counted when the rate limiter uses the database.
+            ->databaseTransaction(false)
             ->rateLimit(5);
     }
 }
