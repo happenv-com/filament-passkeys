@@ -99,7 +99,7 @@ it('removes a single passkey and keeps the others', function (): void {
     actingAs($user);
 
     Livewire::test(EditProfile::class)
-        ->callAction(removePasskeyAction($macbook))
+        ->callAction(removePasskeyAction($macbook), ['password' => 'password'])
         ->assertNotified(__('filament-passkeys::actions/remove.notifications.removed.title'))
         ->assertDontSee('MacBook')
         ->assertSee('Android phone');
@@ -119,6 +119,7 @@ it('warns that removing the last passkey turns passkey verification off', functi
     Livewire::test(EditProfile::class)
         ->mountAction(removePasskeyAction($passkey))
         ->assertMountedActionModalSee(__('filament-passkeys::actions/remove.modal.description_last'))
+        ->setActionData(['password' => 'password'])
         ->callMountedAction()
         ->assertSchemaComponentHidden('passkey.passkeys', 'content');
 

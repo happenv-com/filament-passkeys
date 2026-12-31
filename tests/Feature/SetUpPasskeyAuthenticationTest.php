@@ -34,7 +34,7 @@ function startPasskeySetUp(string $name = 'MacBook Touch ID'): array
 {
     $page = Livewire::test(EditProfile::class)
         ->mountAction(setUpAction())
-        ->setActionData(['name' => $name])
+        ->setActionData(['name' => $name, 'password' => 'password'])
         ->callMountedAction()
         ->assertHasNoActionErrors()
         ->assertActionMounted(setUpAction())
@@ -128,7 +128,7 @@ it('rejects a credential without pending options', function (): void {
 
     Livewire::test(EditProfile::class)
         ->mountAction(setUpAction())
-        ->setActionData(['name' => 'Key', 'credential' => (new VirtualAuthenticator)->register(['challenge' => 'AAAA'])])
+        ->setActionData(['name' => 'Key', 'password' => 'password', 'credential' => (new VirtualAuthenticator)->register(['challenge' => 'AAAA'])])
         ->callMountedAction()
         ->assertHasActionErrors(['name']);
 
