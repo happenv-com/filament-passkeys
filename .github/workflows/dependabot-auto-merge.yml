@@ -12,10 +12,12 @@ name: 'Dependabot Auto-Merge'
 #
 # Cost: the job holds a runner for as long as CI on the PR takes.
 #
-# `pull_request_target`: the only trigger that gives a Dependabot PR a token
-# that can merge. Nothing from the PR is checked out or executed — the job only
-# calls `gh`. The zizmor exceptions for this file live in .github/zizmor.yml.
-on: pull_request_target
+# `pull_request`, not `pull_request_target`: GitHub blocks the latter by default
+# in public repositories, and the run ends as a startup failure. A run started by
+# Dependabot gets a read-only token, which the job's `permissions` raise to what a
+# merge needs; a PR from a fork never gets more than read. Nothing from the PR is
+# checked out — the job only calls `gh`.
+on: pull_request
 
 # Nothing is needed at the workflow scope; the writes live on the single job below.
 permissions: {}
@@ -31,7 +33,8 @@ jobs:
     name: dependabot
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    if: ${{ github.actor == 'dependabot[bot]' }}
+    # The PR's author, not `github.actor`: the actor is whoever triggered the run.
+    if: ${{ github.event.pull_request.user.login == 'dependabot[bot]' }}
     permissions:
       contents: write # land the squash commit
       pull-requests: write # merge the Dependabot PR
