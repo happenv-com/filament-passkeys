@@ -143,7 +143,7 @@ class AuthenticatePasskey extends Component
 
         $user = $this->retrieveGuardUser($guard, $passkey->user);
 
-        if (! $user) {
+        if (! $user instanceof Authenticatable) {
             $this->fail();
 
             return;
