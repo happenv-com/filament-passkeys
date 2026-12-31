@@ -23,7 +23,7 @@ it('removes every passkey of the user and reports each deletion', function (): v
     actingAs($user);
 
     Livewire::test(EditProfile::class)
-        ->callAction(TestAction::make('disablePasskeyAuthentication')->schemaComponent('passkey', schema: 'content'));
+        ->callAction(TestAction::make('disablePasskeyAuthentication')->schemaComponent('passkey', schema: 'content'), ['password' => 'password']);
 
     expect($user->passkeys()->exists())->toBeFalse()
         ->and($other->passkeys()->exists())->toBeTrue();

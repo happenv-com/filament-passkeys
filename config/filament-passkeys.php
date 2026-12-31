@@ -29,6 +29,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Password Confirmation
+    |--------------------------------------------------------------------------
+    |
+    | Adding a passkey, removing one and turning passkeys off ask for the
+    | user's current password. Accounts without a password are not asked.
+    | Turn this off only when users have a password they do not know, e.g. a
+    | random one set by single sign-on, and confirm their identity another way.
+    |
+    */
+
+    'confirm_password' => true,
+
+    /*
+    |--------------------------------------------------------------------------
     | Multi-factor Challenge
     |--------------------------------------------------------------------------
     |

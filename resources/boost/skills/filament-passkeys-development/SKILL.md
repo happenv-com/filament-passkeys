@@ -118,6 +118,7 @@ Users failing `FilamentUser::canAccessPanel()` are never signed in. The button i
 |---|---|---|
 | `redirect` | `null` | URL after registering a passkey. |
 | `register_passkeys_routes` | `false` | The package calls `Passkeys::ignoreRoutes()` in `register()`. Set `true` only if the app also uses the `@laravel/passkeys` JS client. |
+| `confirm_password` | `true` | Set up / Add passkey, Remove and Turn off ask for the current password (action data key `password`). Users without a password are not asked. Set `false` only when users have a password they do not know (e.g. SSO). |
 | `hide_challenge_confirm_button` | `true` | Hides Filament's "Confirm sign in" button when a passkey is the user's only MFA method. |
 | `auto_start_challenge` | `true` | Opens the passkey prompt as soon as that passkey-only challenge appears. Safari may refuse it without a user gesture; the button remains. |
 | `related_origins.*` | off | See below. |

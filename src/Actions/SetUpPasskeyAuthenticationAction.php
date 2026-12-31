@@ -14,6 +14,7 @@ use Happenv\FilamentPasskeys\Contracts\HasPasskeysAuthentication;
 use Happenv\FilamentPasskeys\Exceptions\RelatedOriginsResolverFailed;
 use Happenv\FilamentPasskeys\Exceptions\TooManyRelatedOrigins;
 use Happenv\FilamentPasskeys\PasskeyAuthentication;
+use Happenv\FilamentPasskeys\Support\PasswordConfirmation;
 use Illuminate\Validation\ValidationException;
 use Laravel\Passkeys\Passkeys;
 use Livewire\Component;
@@ -25,6 +26,8 @@ class SetUpPasskeyAuthenticationAction
     {
         /** @var view-string $credentialView */
         $credentialView = 'filament-passkeys::components.register';
+
+        $password = PasswordConfirmation::field();
 
         return Action::make('setUpPasskeyAuthentication')
             ->label(fn (): string => $passkeyAuthentication->isEnabled(Filament::auth()->user())
@@ -48,6 +51,7 @@ class SetUpPasskeyAuthenticationAction
                     ->maxLength(255)
                     ->autocomplete(false)
                     ->autofocus(),
+                $password,
                 // Holds the browser's answer and the script that fetches it. Kept out of
                 // the grid like a Hidden field, so it adds no gap under the name input.
                 ViewField::make('credential')
@@ -57,6 +61,8 @@ class SetUpPasskeyAuthenticationAction
                     ->columnSpan(['default' => 'hidden']),
             ])
             ->modalSubmitActionLabel(__('filament-passkeys::actions/set-up.modal.form.submit.label'))
+            ->beforeFormValidated(fn () => PasswordConfirmation::recordAttempt($password))
+            ->afterFormValidated(fn () => PasswordConfirmation::clearAttempts())
             ->action(function (Action $action, array $data, Schema $schema, Component $livewire) use ($passkeyAuthentication): void {
                 /** @var HasPasskeysAuthentication $user */
                 $user = Filament::auth()->user();
@@ -95,6 +101,8 @@ class SetUpPasskeyAuthenticationAction
                     $action->redirect($redirectUrl);
                 }
             })
+            // Failed password attempts must stay counted when the rate limiter uses the database.
+            ->databaseTransaction(false)
             // Each ceremony takes two calls: one for the options, one for the credential.
             ->rateLimit(10);
     }
