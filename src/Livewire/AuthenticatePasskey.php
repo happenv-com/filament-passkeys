@@ -8,12 +8,16 @@ use Filament\Facades\Filament;
 use Filament\Models\Contracts\FilamentUser;
 use Happenv\FilamentPasskeys\FilamentPasskeys;
 use Happenv\FilamentPasskeys\Support\PendingCeremony;
+use Illuminate\Auth\SessionGuard;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 use Laravel\Passkeys\Actions\GenerateVerificationOptions;
 use Laravel\Passkeys\Actions\VerifyPasskey;
+use Laravel\Passkeys\Contracts\PasskeyUser;
 use Laravel\Passkeys\Passkey;
 use Laravel\Passkeys\Passkeys;
 use Laravel\Passkeys\Support\WebAuthn;
@@ -132,8 +136,18 @@ class AuthenticatePasskey extends Component
             return;
         }
 
-        $user = $passkey->user;
         $panel = Filament::getPanel($this->panel);
+
+        /** @var SessionGuard $guard */
+        $guard = Auth::guard($panel->getAuthGuard());
+
+        $user = $this->retrieveGuardUser($guard, $passkey->user);
+
+        if (! $user) {
+            $this->fail();
+
+            return;
+        }
 
         if (($user instanceof FilamentUser) && (! $user->canAccessPanel($panel))) {
             $this->fail();
@@ -141,7 +155,7 @@ class AuthenticatePasskey extends Component
             return;
         }
 
-        Auth::guard($panel->getAuthGuard())->login($user, $remember);
+        $guard->login($user, $remember);
         session()->regenerate();
 
         // Back to the page that sent the visitor to the login screen, like Filament's own
@@ -150,6 +164,27 @@ class AuthenticatePasskey extends Component
         // Read from the session rather than through `redirect()->intended()`: inside a Livewire
         // request on Livewire 3 `redirect()` is Livewire's own Redirector, which has no target URL.
         $this->redirect((string) session()->pull('url.intended', $this->redirectUrl ?: url('/')), navigate: false);
+    }
+
+    /**
+     * The passkey's owner as the panel's guard knows them, or null when the guard's user
+     * provider does not return that same account. The session stores nothing but the user's ID,
+     * so an owner the provider does not serve must never be handed to the guard: the ID would
+     * be looked up among the provider's own users on the next request.
+     */
+    protected function retrieveGuardUser(SessionGuard $guard, PasskeyUser $owner): ?Authenticatable
+    {
+        $user = $guard->getProvider()->retrieveById($owner->getAuthIdentifier());
+
+        if ((! $user instanceof Model) || (! $owner instanceof Model)) {
+            return null;
+        }
+
+        $isSameAccount = ($user->getTable() === $owner->getTable())
+            && ($user->getConnection()->getName() === $owner->getConnection()->getName())
+            && ((string) $user->getKey() === (string) $owner->getKey());
+
+        return $isSameAccount ? $user : null;
     }
 
     protected function fail(?string $message = null): void
